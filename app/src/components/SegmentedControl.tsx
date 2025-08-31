@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 
 interface SegmentedControlProps {
   tabs: string[];
@@ -12,17 +12,52 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = ({
   selectedIndex,
   onChange,
 }) => {
+  const slideAnimation = useRef(new Animated.Value(0)).current;
+  const containerRef = useRef<View>(null);
+  const [containerWidth, setContainerWidth] = React.useState(0);
+
+  useEffect(() => {
+    if (containerWidth > 0) {
+      const tabWidth = (containerWidth - 6) / tabs.length; // subtract padding
+      const targetPosition = selectedIndex * tabWidth;
+      
+      Animated.timing(slideAnimation, {
+        toValue: targetPosition,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [selectedIndex, containerWidth]);
+
+  const handleLayout = (event: any) => {
+    const { width } = event.nativeEvent.layout;
+    setContainerWidth(width);
+  };
+
+  const tabWidth = containerWidth > 0 ? (containerWidth - 6) / tabs.length : 0;
+
   return (
-    <View style={styles.container}>
+    <View 
+      ref={containerRef}
+      style={styles.container}
+      onLayout={handleLayout}
+    >
+      {containerWidth > 0 && (
+        <Animated.View
+          style={[
+            styles.slider,
+            {
+              width: tabWidth - 4,
+              height: 36,
+              transform: [{ translateX: slideAnimation }],
+            },
+          ]}
+        />
+      )}
       {tabs.map((tab, index) => (
         <TouchableOpacity
           key={index}
-          style={[
-            styles.tab,
-            index === selectedIndex && styles.selectedTab,
-            index === 0 && styles.firstTab,
-            index === tabs.length - 1 && styles.lastTab,
-          ]}
+          style={styles.tab}
           onPress={() => onChange(index)}
         >
           <Text
@@ -41,22 +76,19 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = ({
 
 const styles = StyleSheet.create({
   container: {
+    position: 'relative',
     flexDirection: 'row',
-    backgroundColor: '#f0f0f0',
-    borderRadius: 8,
-    padding: 2,
+    backgroundColor: '#FFF8F0',
+    borderRadius: 50,
+    padding: 3,
     marginBottom: 20,
   },
-  tab: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectedTab: {
-    backgroundColor: '#fff',
-    borderRadius: 6,
+  slider: {
+    position: 'absolute',
+    top: 5,
+    left: 5,
+    backgroundColor: '#FFD4A3',
+    borderRadius: 50,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -65,14 +97,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 2,
+    zIndex: 1,
   },
-  firstTab: {
-    borderTopLeftRadius: 6,
-    borderBottomLeftRadius: 6,
-  },
-  lastTab: {
-    borderTopRightRadius: 6,
-    borderBottomRightRadius: 6,
+  tab: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
   },
   tabText: {
     fontSize: 14,
@@ -81,7 +114,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   selectedTabText: {
-    color: '#000',
-    fontWeight: '600',
+    color: '#2C1810',
+    fontWeight: '900',
   },
 });

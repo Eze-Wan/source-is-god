@@ -14,6 +14,7 @@ import { PrayerScreen } from './src/screens/PrayerScreen';
 import { DevotionScreen } from './src/screens/DevotionScreen';
 import { ExploreScreen } from './src/screens/ExploreScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
+import { PrayerIcon, DevotionIcon, ExploreIcon, ProfileIcon } from './src/components/icons';
 
 const Tab = createBottomTabNavigator();
 
@@ -43,16 +44,20 @@ export default function App() {
             fontFamily: 'Inter_500Medium',
             fontSize: 12,
           },
-          tabBarActiveTintColor: '#007AFF',
-          tabBarInactiveTintColor: '#666',
+          tabBarActiveTintColor: '#DC2626',
+          tabBarInactiveTintColor: '#9CA3AF',
         }}
       >
         <Tab.Screen
           name="Prayer"
           component={PrayerScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontSize: 20 }}>🙏</Text>
+            tabBarIcon: ({ color, focused }) => (
+              <PrayerIcon 
+                size={24} 
+                color={color} 
+                filled={focused} 
+              />
             ),
           }}
         />
@@ -60,8 +65,12 @@ export default function App() {
           name="Devotion"
           component={DevotionScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontSize: 20 }}>📖</Text>
+            tabBarIcon: ({ color, focused }) => (
+              <DevotionIcon 
+                size={24} 
+                color={color} 
+                filled={focused} 
+              />
             ),
           }}
         />
@@ -69,8 +78,12 @@ export default function App() {
           name="Explore"
           component={ExploreScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontSize: 20 }}>🔍</Text>
+            tabBarIcon: ({ color, focused }) => (
+              <ExploreIcon 
+                size={24} 
+                color={color} 
+                filled={focused} 
+              />
             ),
           }}
         />
@@ -78,8 +91,12 @@ export default function App() {
           name="Profile"
           component={ProfileScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontSize: 20 }}>👤</Text>
+            tabBarIcon: ({ color, focused }) => (
+              <ProfileIcon 
+                size={24} 
+                color={color} 
+                filled={focused} 
+              />
             ),
           }}
         />
